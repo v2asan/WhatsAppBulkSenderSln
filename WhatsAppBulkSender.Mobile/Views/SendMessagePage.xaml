@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WhatsAppBulkSender.Mobile.Views.SendMessagePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:WhatsAppBulkSender.Mobile.ViewModels"
+             x:DataType="viewmodels:SendMessageViewModel"
+             Title="{Binding Title}">
+
+    <ScrollView Padding="20">
+        <StackLayout Spacing="15">
+
+            <!-- Recipients Count -->
+            <Border BackgroundColor="LightBlue" 
+                    Stroke="DodgerBlue" 
+                    StrokeThickness="2"
+                    Padding="15">
+                <Label Text="{Binding ContactCount, StringFormat='Sending to {0} contacts'}" 
+                       FontAttributes="Bold" 
+                       FontSize="16" 
+                       HorizontalOptions="Center"/>
+            </Border>
+
+            <!-- Message Type Selection -->
+            <StackLayout>
+                <Label Text="Message Type" FontAttributes="Bold" FontSize="16"/>
+                <Picker ItemsSource="{Binding MessageTypes}" 
+                        SelectedItem="{Binding MessageType}"
+                        FontSize="14"/>
+            </StackLayout>
+
+            <!-- Text Message Content -->
+            <StackLayout IsVisible="{Binding IsTextMessage}">
+                <Label Text="Message Text" FontAttributes="Bold" FontSize="16"/>
+                <Editor Text="{Binding MessageText}" 
+                        Placeholder="Enter your message here..."
+                        HeightRequest="150"
+                        FontSize="14"/>
+                <Label Text="{Binding CharacterCount, StringFormat='{0} characters'}" 
+                       HorizontalOptions="End" 
+                       FontSize="12" 
+                       TextColor="Gray"/>
+            </StackLayout>
+
+            <!-- Media Message Content -->
+            <StackLayout IsVisible="{Binding IsMediaMessage}">
+                <Label Text="Media URL" FontAttributes="Bold" FontSize="16"/>
+                <Entry Text="{Binding MediaUrl}" 
+                       Placeholder="Enter image/video URL..."
+                       FontSize="14"/>
+
+                <Label Text="Caption (Optional)" FontAttributes="Bold" FontSize="16" Margin="0,10,0,0"/>
+                <Editor Text="{Binding Caption}" 
+                        Placeholder="Enter caption..."
+                        HeightRequest="100"
+                        FontSize="14"/>
+                <Label Text="{Binding CharacterCount, StringFormat='Caption: {0} characters'}" 
+                       HorizontalOptions="End" 
+                       FontSize="12" 
+                       TextColor="Gray"/>
+            </StackLayout>
+
+            <!-- Action Buttons -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" 
+                        Text="Test Connection"
+                        Command="{Binding TestConnectionCommand}"
+                        BackgroundColor="Orange"
+                        TextColor="White"
+                        FontAttributes="Bold"/>
+                <Button Grid.Column="1" 
+                        Text="Send Message"
+                        Command="{Binding SendMessageCommand}"
+                        BackgroundColor="Green"
+                        TextColor="White"
+                        FontAttributes="Bold"/>
+            </Grid>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsVisible="{Binding IsBusy}"
+                              IsRunning="{Binding IsBusy}"
+                              Color="Blue"
+                              VerticalOptions="Center"
+                              HorizontalOptions="Center"/>
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

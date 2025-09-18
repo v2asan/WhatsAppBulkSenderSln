@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WhatsAppBulkSender.Mobile.Views.MainPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:WhatsAppBulkSender.Mobile.ViewModels"
+             xmlns:models="clr-namespace:WhatsAppBulkSender.Mobile.Models"
+             x:DataType="viewmodels:MainViewModel"
+             Title="{Binding Title}">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Grid.Column="0" 
+                   Text="{Binding Title}" 
+                   FontAttributes="Bold" 
+                   FontSize="18" 
+                   VerticalOptions="Center" 
+                   TextColor="White"/>
+            <Button Grid.Column="1" 
+                    Text="⚙️"
+                    Command="{Binding OpenSettingsCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="16"/>
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="10">
+
+        <!-- Header Stats -->
+        <Border Grid.Row="0" 
+                BackgroundColor="LightBlue" 
+                Stroke="DodgerBlue" 
+                StrokeThickness="2"
+                Padding="15"
+                Margin="0,0,0,10">
+            <Grid ColumnDefinitions="*,*,*">
+                <StackLayout Grid.Column="0" HorizontalOptions="Center">
+                    <Label Text="Valid" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    <Label Text="{Binding TotalValidCount}" FontSize="24" HorizontalOptions="Center" TextColor="Green"/>
+                </StackLayout>
+                <StackLayout Grid.Column="1" HorizontalOptions="Center">
+                    <Label Text="Invalid" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    <Label Text="{Binding TotalInvalidCount}" FontSize="24" HorizontalOptions="Center" TextColor="Red"/>
+                </StackLayout>
+                <StackLayout Grid.Column="2" HorizontalOptions="Center">
+                    <Label Text="Selected" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    <Label Text="{Binding SelectedValidCount}" FontSize="24" HorizontalOptions="Center" TextColor="DodgerBlue"/>
+                </StackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Load Contacts Button -->
+        <Button Grid.Row="1" 
+                Text="📱 Load Contacts" 
+                Command="{Binding LoadContactsCommand}"
+                BackgroundColor="DodgerBlue"
+                TextColor="White"
+                FontAttributes="Bold"
+                Margin="0,0,0,10"/>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="5">
+
+            <!-- Valid Contacts (Left Side) -->
+            <Border Grid.Column="0" 
+                    Stroke="Green" 
+                    StrokeThickness="2" 
+                    BackgroundColor="LightGreen">
+                <Grid RowDefinitions="Auto,Auto,*">
+
+                    <!-- Valid Header -->
+                    <Label Grid.Row="0" 
+                           Text="✅ Valid Numbers" 
+                           BackgroundColor="Green" 
+                           TextColor="White" 
+                           FontAttributes="Bold" 
+                           Padding="10" 
+                           HorizontalOptions="FillAndExpand"/>
+
+                    <!-- Search and Select All -->
+                    <StackLayout Grid.Row="1" Padding="5">
+                        <Entry Placeholder="Search contacts..." 
+                               Text="{Binding SearchText}"
+                               FontSize="14"/>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <CheckBox Grid.Column="0" 
+                                     IsChecked="{Binding IsAllValidSelected}"/>
+                            <Label Grid.Column="1" 
+                                   Text="Select All" 
+                                   VerticalOptions="Center"
+                                   Margin="5,0,0,0"/>
+                            <Button Grid.Column="2" 
+                                    Text="Move →"
+                                    Command="{Binding MoveSelectedToInvalidCommand}"
+                                    BackgroundColor="Orange"
+                                    TextColor="White"
+                                    FontSize="12"
+                                    Padding="8,4"/>
+                        </Grid>
+                    </StackLayout>
+
+                    <!-- Valid Contacts List -->
+                    <CollectionView Grid.Row="2" 
+                                   ItemsSource="{Binding FilteredValidContacts}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Contact">
+                                <Border Stroke="Gray" 
+                                       StrokeThickness="1" 
+                                       Margin="2" 
+                                       Padding="5"
+                                       BackgroundColor="White">
+                                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+                                        <CheckBox Grid.Row="0" Grid.Column="0" 
+                                                 IsChecked="{Binding IsSelected}" 
+                                                 VerticalOptions="Center"/>
+                                        <Label Grid.Row="0" Grid.Column="1" 
+                                               Text="{Binding DisplayName}" 
+                                               FontAttributes="Bold" 
+                                               FontSize="14"
+                                               VerticalOptions="Center"/>
+                                        <Button Grid.Row="0" Grid.Column="2" 
+                                               Text="→"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}, Path=MoveToInvalidCommand}"
+                                               CommandParameter="{Binding}"
+                                               BackgroundColor="Orange"
+                                               TextColor="White"
+                                               FontSize="12"
+                                               Padding="4,2"/>
+                                        <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                               Text="{Binding PhoneNumber}" 
+                                               FontSize="12" 
+                                               TextColor="Gray"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+            <!-- Invalid Contacts (Right Side) -->
+            <Border Grid.Column="1" 
+                    Stroke="Red" 
+                    StrokeThickness="2" 
+                    BackgroundColor="LightPink">
+                <Grid RowDefinitions="Auto,*">
+
+                    <!-- Invalid Header -->
+                    <Label Grid.Row="0" 
+                           Text="❌ Invalid Numbers" 
+                           BackgroundColor="Red" 
+                           TextColor="White" 
+                           FontAttributes="Bold" 
+                           Padding="10" 
+                           HorizontalOptions="FillAndExpand"/>
+
+                    <!-- Invalid Contacts List -->
+                    <CollectionView Grid.Row="1" 
+                                   ItemsSource="{Binding InvalidContacts}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Contact">
+                                <Border Stroke="Gray" 
+                                       StrokeThickness="1" 
+                                       Margin="2" 
+                                       Padding="5"
+                                       BackgroundColor="White">
+                                    <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                                        <Label Grid.Row="0" Grid.Column="0" 
+                                               Text="{Binding DisplayName}" 
+                                               FontAttributes="Bold" 
+                                               FontSize="14"/>
+                                        <Button Grid.Row="0" Grid.Column="1" 
+                                               Text="Fix"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}, Path=FixInvalidNumberCommand}"
+                                               CommandParameter="{Binding}"
+                                               BackgroundColor="Orange"
+                                               TextColor="White"
+                                               FontSize="12"
+                                               Padding="6,4"/>
+                                        <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                               Text="{Binding OriginalPhoneNumber}" 
+                                               FontSize="12" 
+                                               TextColor="Red"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="3" 
+              ColumnDefinitions="*,*,*" 
+              ColumnSpacing="5" 
+              Margin="0,10,0,0">
+            <Button Grid.Column="0" 
+                    Text="➕ Add Number"
+                    Command="{Binding AddNewNumberCommand}"
+                    BackgroundColor="Purple"
+                    TextColor="White"
+                    FontSize="12"/>
+            <Button Grid.Column="1" 
+                    Text="📧 Send Message"
+                    Command="{Binding SendMessageCommand}"
+                    BackgroundColor="Green"
+                    TextColor="White"
+                    FontSize="12"/>
+            <Button Grid.Column="2" 
+                    Text="📊 Export Excel"
+                    Command="{Binding ExportToExcelCommand}"
+                    BackgroundColor="Orange"
+                    TextColor="White"
+                    FontSize="12"/>
+        </Grid>
+
+        <!-- Loading Indicator -->
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="4"
+                          IsVisible="{Binding IsBusy}"
+                          IsRunning="{Binding IsBusy}"
+                          Color="Blue"
+                          VerticalOptions="Center"
+                          HorizontalOptions="Center"/>
+    </Grid>
+
+</ContentPage>

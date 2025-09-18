@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WhatsAppBulkSender.Mobile.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:WhatsAppBulkSender.Mobile.ViewModels"
+             x:DataType="viewmodels:SettingsViewModel"
+             Title="{Binding Title}">
+
+    <ScrollView Padding="20">
+        <StackLayout Spacing="20">
+
+            <!-- API Provider Section -->
+            <Border BackgroundColor="LightGray" 
+                    Stroke="Gray" 
+                    StrokeThickness="1" 
+                    Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="WhatsApp API Provider" 
+                           FontAttributes="Bold" 
+                           FontSize="16"/>
+                    <Label Text="Select Provider:" FontSize="14"/>
+                    <Picker ItemsSource="{Binding ApiProviders}" 
+                            SelectedItem="{Binding ApiProvider}"
+                            FontSize="14"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Connection Settings Section -->
+            <Border BackgroundColor="LightBlue" 
+                    Stroke="DodgerBlue" 
+                    StrokeThickness="1" 
+                    Padding="15">
+                <StackLayout Spacing="10">
+                    <Label Text="Connection Settings" 
+                           FontAttributes="Bold" 
+                           FontSize="16"/>
+
+                    <Label Text="Main Mobile Number:" FontSize="14"/>
+                    <Entry Text="{Binding MainMobileNumber}" 
+                           Placeholder="Enter your mobile number (e.g., 0712345678)"
+                           Keyboard="Telephone"
+                           FontSize="14"/>
+
+                    <Label Text="API Key:" FontSize="14"/>
+                    <Entry Text="{Binding ApiKey}" 
+                           Placeholder="Enter your API key"
+                           IsPassword="True"
+                           FontSize="14"/>
+
+                    <Label Text="API Secret (if required):" FontSize="14"/>
+                    <Entry Text="{Binding ApiSecret}" 
+                           Placeholder="Enter API secret (optional)"
+                           IsPassword="True"
+                           FontSize="14"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Test Connection Button -->
+            <Button Text="🔌 Test Connection"
+                    Command="{Binding TestConnectionCommand}"
+                    BackgroundColor="Orange"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="16"/>
+
+            <!-- Action Buttons -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" 
+                        Text="💾 Save Settings"
+                        Command="{Binding SaveSettingsCommand}"
+                        BackgroundColor="Green"
+                        TextColor="White"
+                        FontAttributes="Bold"/>
+                <Button Grid.Column="1" 
+                        Text="❌ Cancel"
+                        Command="{Binding GoBackCommand}"
+                        BackgroundColor="Gray"
+                        TextColor="White"
+                        FontAttributes="Bold"/>
+            </Grid>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsVisible="{Binding IsBusy}"
+                              IsRunning="{Binding IsBusy}"
+                              Color="Blue"
+                              VerticalOptions="Center"
+                              HorizontalOptions="Center"/>
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>
